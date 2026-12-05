@@ -1,5 +1,6 @@
 //! Écrans prof (partie 5).
 mod calcul;
+mod edition;
 mod import;
 mod tableau;
 mod validation;

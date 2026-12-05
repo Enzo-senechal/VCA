@@ -1,5 +1,6 @@
 //! Relecture et validation des questions (maquette).
-use crate::client::{ErreurClient, questions};
+use super::edition::{est_modifiee, verifier_question};
+use crate::client::{ErreurClient, modifier_question, questions};
 use leptos::prelude::*;
 use shared::{Id, Question, StatutQuestion};
 
@@ -24,36 +25,116 @@ pub fn Validation(cours: Option<Id>) -> impl IntoView {
     .into_any()
 }
 
-/// Liste de cartes de questions.
+/// Liste de cartes de questions, avec le compteur de questions validées.
 #[component]
 fn ListeQuestions(questions: Vec<Question>) -> impl IntoView {
+    let total = questions.len();
+    let origines: Vec<RwSignal<Question>> = questions.into_iter().map(RwSignal::new).collect();
+    let validees = {
+        let origines = origines.clone();
+        move || {
+            let est_validee =
+                |o: &RwSignal<Question>| o.with(|q| q.statut == StatutQuestion::Validee);
+            origines.iter().filter(|o| est_validee(o)).count()
+        }
+    };
     view! {
+        <p class="compteur">{move || format!("{} / {} questions validées", validees(), total)}</p>
         <section class="questions">
-            {questions.into_iter().map(|q| view! { <CarteQuestion question=q /> }).collect_view()}
+            {origines.into_iter().map(|o| view! { <CarteQuestion origine=o /> }).collect_view()}
         </section>
     }
 }
 
 /// Carte éditable d'une question, avec ses signaux locaux.
 #[component]
-fn CarteQuestion(question: Question) -> impl IntoView {
-    let id = question.id;
-    let enonce = RwSignal::new(question.enonce);
-    let explication = RwSignal::new(question.explication);
-    let difficulte = RwSignal::new(question.difficulte.to_string());
-    let bonne = RwSignal::new(question.bonne_reponse);
+fn CarteQuestion(origine: RwSignal<Question>) -> impl IntoView {
+    let q = origine.get_untracked();
+    let id = q.id;
+    let enonce = RwSignal::new(q.enonce);
+    let explication = RwSignal::new(q.explication);
+    let difficulte = RwSignal::new(q.difficulte.to_string());
+    let bonne = RwSignal::new(q.bonne_reponse);
+    let choix = RwSignal::new(q.choix);
+    let courante = Callback::new(move |statut| {
+        let o = origine.get_untracked();
+        Question {
+            enonce: enonce.get(),
+            choix: choix.get(),
+            bonne_reponse: bonne.get(),
+            explication: explication.get(),
+            difficulte: difficulte.get().parse().unwrap_or(0),
+            statut,
+            ..o
+        }
+    });
     view! {
         <article class="question">
-            <p>"Statut : " {libelle_statut(question.statut)}</p>
+            <Statut origine />
             <label for=format!("enonce-{id}")>"Énoncé"</label>
             <textarea id=format!("enonce-{id}") bind:value=enonce></textarea>
-            <Choix id choix=question.choix bonne />
+            <Choix id choix bonne />
             <label for=format!("explication-{id}")>"Explication"</label>
             <textarea id=format!("explication-{id}") bind:value=explication></textarea>
-            <SelectDifficulte id difficulte />
-            <button type="button">"Valider"</button>
-            <button type="button">"Laisser en brouillon"</button>
+            <div><SelectDifficulte id difficulte /></div>
+            <Enregistrement origine courante />
         </article>
+    }
+}
+
+/// Badge du dernier statut enregistré.
+#[component]
+fn Statut(origine: RwSignal<Question>) -> impl IntoView {
+    let classe = move || match origine.with(|q| q.statut) {
+        StatutQuestion::Validee => "statut validee",
+        StatutQuestion::Brouillon => "statut brouillon",
+    };
+    view! { <p><span class=classe>{move || libelle_statut(origine.with(|q| q.statut))}</span></p> }
+}
+
+/// Avis de modification, boutons d'enregistrement et erreurs d'une carte.
+#[component]
+fn Enregistrement(
+    origine: RwSignal<Question>,
+    courante: Callback<StatutQuestion, Question>,
+) -> impl IntoView {
+    let invalide = RwSignal::new(None::<String>);
+    let action = Action::new_local(|q: &Question| modifier_question(q.clone()));
+    let en_cours = action.pending();
+    Effect::new(move |_| {
+        if let Some(Ok(q)) = action.value().get() {
+            origine.set(q);
+        }
+    });
+    let enregistrer = move |statut| {
+        let q = courante.run(statut);
+        match verifier_question(&q) {
+            Ok(()) if !en_cours.get_untracked() => {
+                invalide.set(None);
+                action.dispatch_local(q);
+            }
+            Ok(()) => {}
+            Err(m) => invalide.set(Some(m)),
+        }
+    };
+    let modifiee = move || est_modifiee(&origine.get(), &courante.run(origine.get().statut));
+    view! {
+        {move || modifiee().then(|| view! { <p class="non-enregistre" role="status">"Modifications non enregistrées"</p> })}
+        <div class="actions">
+            <button type="button" disabled=en_cours on:click=move |_| enregistrer(StatutQuestion::Validee)>
+                "Valider"
+            </button>
+            <button type="button" disabled=en_cours on:click=move |_| enregistrer(StatutQuestion::Brouillon)>
+                "Enregistrer en brouillon"
+            </button>
+        </div>
+        {move || {
+            let erreur = match action.value().get() {
+                Some(Err(ErreurClient(m))) => Some(m),
+                _ => None,
+            };
+            invalide.get().or(erreur).map(|m| view! { <p class="erreur" role="alert">{m}</p> })
+        }}
     }
 }
 
@@ -67,14 +148,13 @@ fn libelle_statut(statut: StatutQuestion) -> &'static str {
 
 /// Choix de réponse éditables, avec la bonne réponse cochée.
 #[component]
-fn Choix(id: Id, choix: Vec<String>, bonne: RwSignal<u8>) -> impl IntoView {
+fn Choix(id: Id, choix: RwSignal<Vec<String>>, bonne: RwSignal<u8>) -> impl IntoView {
+    let nombre = choix.with_untracked(Vec::len);
     view! {
         <fieldset>
             <legend>"Choix (cocher la bonne réponse)"</legend>
-            {choix
-                .into_iter()
-                .enumerate()
-                .map(|(i, texte)| view! { <LigneChoix id indice=i as u8 texte bonne /> })
+            {(0..nombre)
+                .map(|i| view! { <LigneChoix id indice=i as u8 choix bonne /> })
                 .collect_view()}
         </fieldset>
     }
@@ -82,8 +162,20 @@ fn Choix(id: Id, choix: Vec<String>, bonne: RwSignal<u8>) -> impl IntoView {
 
 /// Une ligne : radio « bonne réponse » et texte du choix.
 #[component]
-fn LigneChoix(id: Id, indice: u8, texte: String, bonne: RwSignal<u8>) -> impl IntoView {
-    let texte = RwSignal::new(texte);
+fn LigneChoix(
+    id: Id,
+    indice: u8,
+    choix: RwSignal<Vec<String>>,
+    bonne: RwSignal<u8>,
+) -> impl IntoView {
+    let texte = move || choix.with(|c| c.get(usize::from(indice)).cloned().unwrap_or_default());
+    let saisir = move |e| {
+        choix.update(|c| {
+            if let Some(t) = c.get_mut(usize::from(indice)) {
+                *t = event_target_value(&e);
+            }
+        });
+    };
     view! {
         <div class="choix">
             <input
@@ -93,7 +185,12 @@ fn LigneChoix(id: Id, indice: u8, texte: String, bonne: RwSignal<u8>) -> impl In
                 prop:checked=move || bonne.get() == indice
                 on:change=move |_| bonne.set(indice)
             />
-            <input type="text" aria-label=format!("Choix {}", indice + 1) bind:value=texte />
+            <input
+                type="text"
+                aria-label=format!("Choix {}", indice + 1)
+                prop:value=texte
+                on:input=saisir
+            />
         </div>
     }
 }

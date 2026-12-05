@@ -96,3 +96,21 @@
   .prof td { padding: 0.5rem 0.3rem; font-size: 0.9rem; }
 }
 .prof button:disabled { opacity: 0.6; cursor: progress; }
+.prof .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.prof .statut {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.prof .statut.validee { background: #e3f4e8; color: #1f6b3a; }
+.prof .statut.brouillon { background: #e4e7eb; color: #52606d; }
+.prof .non-enregistre {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: #fff4d6;
+  color: #8a5a00;
+  font-size: 0.85rem;
+}
