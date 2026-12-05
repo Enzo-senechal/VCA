@@ -38,15 +38,42 @@ Le dossier `crates/core` contient le paquet `moteur`, `crates/ai` le paquet `ia`
 
 Une dépendance à ajouter dans le dossier d'un autre : le demander à son propriétaire.
 
-## Code déjà posé
+## Travailler à 6 en même temps
 
-- Types échangés : `crates/shared/src/lib.rs`.
-- Signatures du moteur : `crates/core/src/lib.rs` (corps à écrire).
-- Interface IA : `crates/ai/src/lib.rs` (corps à écrire).
-- Schéma de base : `apps/api/migrations/0001_init.sql`.
+Aucune partie n'en attend une autre pour commencer. Une seule action vient avant : mettre le squelette dans un dépôt partagé (environ 15 minutes).
 
-Vérifié sur Linux avec Rust 1.97 : format, clippy, tests (aucun test encore) et démarrage du serveur.
-**Non vérifié : la compilation WebAssembly et Trunk.** À tester dès la première heure (partie 4).
+| Besoin venant d'une autre partie | Remplacement provisoire déjà posé | Remplacé par |
+| --- | --- | --- |
+| Règles du moteur | Corps simples dans `crates/core` | 1 |
+| Génération IA | Source fictive dans `crates/ai` | 3 |
+| Erreurs, compte courant, rôle prof | `apps/api/src/commun.rs` | 2 (le maintient) |
+| Comptes de démo (prof 1, élève 2) | `apps/api/src/demo.rs`, avec `DEMO=1` | 2 |
+| API vue par le front | Fausses données dans `apps/web/src/client.rs` | 4 |
+| Navigation du front | Coquille dans `apps/web/src/main.rs` | 4 |
+
+**Règle d'or :** on remplace le contenu, jamais les signatures.
+
+Autres fichiers déjà posés : types dans `crates/shared`, schéma dans `apps/api/migrations/0001_init.sql`.
+
+### Branchements
+
+| Heure | Ce qu'on branche | Qui |
+| --- | --- | --- |
+| H+8 | Vrai moteur dans l'API | 1 et 2 |
+| H+10 | Vrais appels à la place des fausses données | 4 et 2 |
+| H+12 | Import et validation de bout en bout | 3, 5 et 4 |
+| H+14 | Dépense de munitions du match | 6, 2 et 4 |
+
+### Lancer le projet
+
+- Serveur : `DEMO=1 cargo run -p api`
+- Front, une fois : `rustup target add wasm32-unknown-unknown` puis `cargo install trunk --locked`
+- Front : `cd apps/web && trunk serve`
+
+Les parties 4, 5 et 6 installent ces outils dès le début.
+
+Vérifié sur Linux avec Rust 1.97 : format, clippy, tests (aucun test écrit) et route `/api/comptes`.
+**Non vérifié : la compilation WebAssembly, Trunk et l'affichage du front.** La partie 4 teste cela dans la première heure et prévient les parties 5 et 6.
 
 ## Règles du jeu
 
@@ -103,7 +130,8 @@ Les routes `/api/demo/*` n'existent que si `DEMO=1`.
 
 | Heure | Attendu |
 | --- | --- |
-| H+2 | Dépôt partagé, CI verte, build web testé |
+| H+0 | Dépôt partagé, tout le monde commence |
+| H+2 | CI verte, build web testé |
 | H+16 | Parcours complet, même moche, avec des questions écrites à la main |
 | H+28 | Gel des fonctionnalités |
 | H+32 | Vidéo de secours enregistrée, puis répétitions |

@@ -4,12 +4,12 @@ Lis d'abord `CONTRAT.md`.
 
 **Mission :** le serveur qui garde les données et applique le moteur.
 **Dossiers :** `apps/api` sauf `src/routes/prof_cours.rs`.
-**Dépend de :** les signatures du moteur (déjà posées). Les corps arrivent avec la partie 1.
+**Démarrage :** immédiat, avec le moteur provisoire. Ne pas tester les règles du jeu avant le vrai moteur.
 
 ## Étapes
 
 1. **Base de démo.** Charger 1 prof, 1 classe d'élèves fictifs (équipes A et B), 1 cours, 3 notions et 30 questions validées écrites à la main. Prévoir une commande pour remettre la démo à zéro.
-2. **Comptes et état.** `/api/comptes`, `/api/moi`, contrôle du rôle, erreurs communes.
+2. **Comptes et état.** `/api/moi`, sur le modèle de `/api/comptes`. Les erreurs et le contrôle du rôle sont dans `commun.rs`.
 3. **Séances.** Les trois routes de séance. La composition est enregistrée : recharger la page ne change pas les questions. La notion du jour est la suivante dans l'ordre, puis on recommence au début.
 4. **Munitions et podium.** Gains, dépense, `/api/podium`, `/api/moi/podium`.
 5. **Tableau prof.** Réussite par notion et par élève. Notion bloquante : moins de 50 % de réussite sur au moins 5 réponses.

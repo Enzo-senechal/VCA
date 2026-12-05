@@ -4,7 +4,7 @@ Lis d'abord `CONTRAT.md`.
 
 **Mission :** un match 2D vu de dessus, court et lisible : un joueur et des bots.
 **Dossiers :** `crates/game`, `apps/web/src/jeu`.
-**Dépend de :** `/api/moi` et `/api/match/depense`. Commencer avec un solde fictif.
+**Démarrage :** immédiat. Les règles dans `crates/game` n'ont besoin de rien d'autre. L'écran est `jeu::Page`, déjà relié ; le solde vient de `crate::client`.
 
 L'univers, les personnages et le style doivent être originaux : ne pas imiter un jeu de peinture existant.
 

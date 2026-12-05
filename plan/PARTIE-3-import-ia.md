@@ -4,13 +4,13 @@ Lis d'abord `CONTRAT.md`.
 
 **Mission :** transformer un texte de cours en notions et questions que le prof valide.
 **Dossiers :** `crates/ai`, `apps/api/src/routes/prof_cours.rs`.
-**Dépend de :** le schéma de base (déjà posé), le contrôle du rôle prof (partie 2).
+**Démarrage :** immédiat. Utiliser l'extracteur `Prof` de `commun.rs` et le compte 1 avec `DEMO=1`.
 
 Avant de coder, demande quel fournisseur d'IA et quel modèle l'équipe utilise, et lis sa documentation actuelle.
 
 ## Étapes
 
-1. **Source fictive.** `generer` renvoie des notions et questions fixes, sans réseau.
+1. **Source fictive.** Enrichir le contenu fixe déjà renvoyé par `generer` (plusieurs notions et questions).
 2. **Contrôle des réponses.** Rejeter : moins de 2 choix, choix en double, `bonne_reponse` hors liste, difficulté hors 1 à 3, texte vide.
 3. **Source API.** Consigne qui demande du JSON strict, basé uniquement sur le cours fourni. Un nouvel essai si la réponse est invalide, puis une erreur claire. Délai maximum sur l'appel.
 4. **Routes.** Import (enregistré en brouillon), liste, modification et validation.

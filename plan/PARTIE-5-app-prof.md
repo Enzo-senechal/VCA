@@ -4,7 +4,7 @@ Lis d'abord `CONTRAT.md`.
 
 **Mission :** le prof importe, valide et voit où sa classe bloque.
 **Dossiers :** `apps/web/src/prof`.
-**Dépend de :** la coquille et le client API (partie 4). Commencer avec de fausses données.
+**Démarrage :** immédiat. Écrire dans le composant `prof::Page`, qui est déjà relié, et appeler `crate::client`.
 
 ## Étapes
 

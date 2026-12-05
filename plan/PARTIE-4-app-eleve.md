@@ -4,12 +4,12 @@ Lis d'abord `CONTRAT.md`.
 
 **Mission :** une séance de 5 minutes agréable sur téléphone, et le podium.
 **Dossiers :** `apps/web` sauf `src/prof` et `src/jeu`.
-**Dépend de :** les types `shared` (déjà posés). Utiliser de fausses réponses tant que l'API n'est pas prête.
+**Démarrage :** immédiat, avec les fausses données de `client.rs`.
 
 ## Étapes
 
-1. **Build web (avant H+2, prioritaire).** Installer la cible `wasm32-unknown-unknown` et Trunk, afficher une page Leptos, configurer le renvoi de `/api` vers le serveur local. Signaler tout de suite si une dépendance de `apps/web` ne compile pas en WebAssembly.
-2. **Coquille.** Navigation, choix du compte de démo, client API qui ajoute l'en-tête. Réserver les entrées vers les écrans prof et jeu, et publier le client pour les parties 5 et 6.
+1. **Build web (première heure, prioritaire).** Installer la cible `wasm32-unknown-unknown` et Trunk, afficher une page Leptos, configurer le renvoi de `/api` vers le serveur local. Signaler tout de suite si une dépendance de `apps/web` ne compile pas en WebAssembly.
+2. **Coquille.** Compléter la navigation déjà posée avec le choix du compte de démo. Vers H+10, remplacer les fausses données de `client.rs` par de vrais appels qui ajoutent l'en-tête, sans changer les signatures.
 3. **Séance.** Questions une par une, correction, explication, munitions gagnées.
 4. **Accueil.** Jours de la semaine à rattraper, solde, accès au match.
 5. **Podium.** Top 3, mes points, case « apparaître au podium » décochée par défaut.

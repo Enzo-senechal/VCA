@@ -4,12 +4,12 @@ Lis d'abord `CONTRAT.md`.
 
 **Mission :** un dépôt sain pour tous, et les règles du jeu en fonctions pures et testées.
 **Dossiers :** `crates/core`, `crates/shared`, `.github`, `README.md`, `Cargo.toml` racine.
-**Dépend de :** rien.
+**Démarrage :** immédiat. Les corps provisoires du moteur sont à remplacer avant H+8.
 
 ## Étapes
 
-1. **Socle (avant H+2).** Pousser le squelette, vérifier que la CI passe, protéger la branche principale, écrire un README (installation, lancement, variables).
-2. **Réponses.** Écrire `appliquer_reponse` : munitions, plafond, difficulté, retour le lendemain. Retirer `#![allow(unused_variables)]` quand tout est écrit.
+1. **Socle (dès le début).** Pousser le squelette (les autres commencent aussitôt), vérifier que la CI passe, protéger la branche principale, écrire un README (installation, lancement, variables).
+2. **Réponses.** Écrire `appliquer_reponse` : munitions, plafond, difficulté, retour le lendemain. Retirer `#![allow(unused_variables)]` et les mentions PROVISOIRE quand tout est écrit.
 3. **Séance.** Écrire `composer_seance` : révisions dues d'abord, puis questions du niveau, puis niveaux voisins. Même entrée, même résultat.
 4. **Rattrapage et podium.** Écrire `jours_rattrapables` et `points_podium`.
 5. **Appui.** Relire les fusions, aider à l'intégration, tenir le jalon H+16.
