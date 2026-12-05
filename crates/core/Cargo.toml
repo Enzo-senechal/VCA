@@ -1,0 +1,8 @@
+[package]
+name = "moteur"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+shared = { path = "../shared" }
+chrono.workspace = true
