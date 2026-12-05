@@ -73,14 +73,16 @@ async fn stockee(
         .transpose()
 }
 
-/// Notion suivante (par `ordre`) après celle de la séance précédente, en boucle.
+/// Notion suivante (par `ordre`) ayant une question validée, après la précédente, en boucle.
 async fn notion_du_jour(etat: &AppState, id: Id, jour: NaiveDate) -> Result<Id, Erreur> {
     let (suivante,): (Option<Id>,) = sqlx::query_as(
         "SELECT COALESCE( \
-           (SELECT n.id FROM notions n WHERE n.ordre > COALESCE((SELECT p.ordre FROM seances s \
+           (SELECT n.id FROM notions n WHERE EXISTS (SELECT 1 FROM questions q \
+              WHERE q.notion_id = n.id AND q.statut = 'validee') AND n.ordre > COALESCE((SELECT p.ordre FROM seances s \
               JOIN notions p ON p.id = s.notion_id WHERE s.utilisateur_id = ?1 AND s.jour < ?2 \
               ORDER BY s.jour DESC LIMIT 1), -1) ORDER BY n.ordre LIMIT 1), \
-           (SELECT n.id FROM notions n ORDER BY n.ordre LIMIT 1))",
+           (SELECT n.id FROM notions n WHERE EXISTS (SELECT 1 FROM questions q \
+              WHERE q.notion_id = n.id AND q.statut = 'validee') ORDER BY n.ordre LIMIT 1))",
     )
     .bind(id)
     .bind(jour.to_string())
@@ -217,6 +219,22 @@ mod tests {
         assert_eq!(s1, StatusCode::OK);
         assert!(!a["questions"].as_array().unwrap().is_empty());
         assert_eq!(a["questions"], b["questions"]);
+    }
+
+    #[tokio::test]
+    async fn une_notion_sans_question_validee_est_sautee() {
+        let (app, db) = app_test().await;
+        sqlx::query(
+            "UPDATE questions SET statut = 'brouillon' WHERE notion_id = \
+             (SELECT id FROM notions ORDER BY ordre LIMIT 1)",
+        )
+        .execute(&db)
+        .await
+        .unwrap();
+        let uri = format!("/api/seances/{}", aujourd_hui_test());
+        let (statut, json) = requete(app, "GET", &uri, Some(2), None).await;
+        assert_eq!(statut, StatusCode::OK);
+        assert!(!json["questions"].as_array().unwrap().is_empty());
     }
 
     #[tokio::test]

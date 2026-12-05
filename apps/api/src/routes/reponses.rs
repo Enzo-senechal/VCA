@@ -119,6 +119,7 @@ async fn enregistrer(
     let gain = effet.munitions.min(PLAFOND_SEMAINE.saturating_sub(semaine));
     let corrige = correcte && avant.ratee;
     sauver_reponse(tx, id, (jour, auj), req, (correcte, corrige)).await?;
+    terminer_si_complete(tx, id, jour, auj).await?;
     sauver_progres(tx, id, fiche.notion_id, &effet.progres).await?;
     sauver_etat(tx, id, req.question_id, &effet.etat).await?;
     if gain > 0 {
@@ -210,6 +211,26 @@ async fn sauver_reponse(
     .bind(i64::from(req.choix))
     .bind(correcte)
     .bind(corrige)
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+/// Date la fin de la séance quand chacune de ses questions a une réponse.
+async fn terminer_si_complete(
+    tx: &mut Tx<'_>,
+    id: Id,
+    jour: NaiveDate,
+    auj: NaiveDate,
+) -> Result<(), Erreur> {
+    sqlx::query(
+        "UPDATE seances SET terminee_le = ?1 WHERE utilisateur_id = ?2 AND jour = ?3 \
+         AND terminee_le IS NULL AND json_array_length(questions_json) <= \
+         (SELECT COUNT(*) FROM reponses WHERE utilisateur_id = ?2 AND jour_seance = ?3)",
+    )
+    .bind(auj.to_string())
+    .bind(id)
+    .bind(jour.to_string())
     .execute(&mut **tx)
     .await?;
     Ok(())
@@ -329,6 +350,23 @@ mod tests {
         );
         let (_, moi) = requete(app, "GET", "/api/moi", Some(2), None).await;
         assert_eq!(moi["solde"], 10);
+    }
+
+    #[tokio::test]
+    async fn la_seance_est_terminee_apres_la_derniere_reponse() {
+        let (app, _db) = app_test().await;
+        let ids = questions(&app).await;
+        for (rang, q) in ids.iter().enumerate() {
+            let (_, jours) = requete(app.clone(), "GET", "/api/seances", Some(2), None).await;
+            assert_eq!(
+                jours.as_array().unwrap().last().unwrap()["terminee"],
+                false,
+                "avant la réponse {rang}"
+            );
+            repondre(&app, &auj(), *q, 0).await;
+        }
+        let (_, jours) = requete(app, "GET", "/api/seances", Some(2), None).await;
+        assert_eq!(jours.as_array().unwrap().last().unwrap()["terminee"], true);
     }
 
     #[tokio::test]

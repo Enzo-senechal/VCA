@@ -1,4 +1,4 @@
-# `trunk serve` : fausses données. `trunk serve --no-default-features` : vraie API.
+# `trunk serve` : vraie API (serveur sur le port 3000). `trunk serve --features fictif` : sans serveur.
 [build]
 target = "index.html"
 
