@@ -18,16 +18,37 @@ enum Onglet {
 pub fn Page() -> impl IntoView {
     let (onglet, choisir) = signal(Onglet::Import);
     view! {
-        <h1>"Espace prof"</h1>
-        <nav>
-            <button on:click=move |_| choisir.set(Onglet::Import)>"Importer"</button>
-            <button on:click=move |_| choisir.set(Onglet::Validation)>"Valider"</button>
-            <button on:click=move |_| choisir.set(Onglet::Tableau)>"Tableau de bord"</button>
-        </nav>
-        {move || match onglet.get() {
-            Onglet::Import => view! { <import::Import /> }.into_any(),
-            Onglet::Validation => view! { <validation::Validation /> }.into_any(),
-            Onglet::Tableau => view! { <tableau::Tableau /> }.into_any(),
-        }}
+        <div class="prof">
+            <style>{include_str!("prof.css")}</style>
+            <h1>"Espace prof"</h1>
+            <nav>
+                <BoutonOnglet libelle="Importer" cible=Onglet::Import actif=onglet choisir />
+                <BoutonOnglet libelle="Valider" cible=Onglet::Validation actif=onglet choisir />
+                <BoutonOnglet libelle="Tableau de bord" cible=Onglet::Tableau actif=onglet choisir />
+            </nav>
+            {move || match onglet.get() {
+                Onglet::Import => view! { <import::Import /> }.into_any(),
+                Onglet::Validation => view! { <validation::Validation /> }.into_any(),
+                Onglet::Tableau => view! { <tableau::Tableau /> }.into_any(),
+            }}
+        </div>
+    }
+}
+
+/// Bouton d'onglet : porte `aria-current="page"` quand il correspond à l'onglet actif.
+#[component]
+fn BoutonOnglet(
+    libelle: &'static str,
+    cible: Onglet,
+    actif: ReadSignal<Onglet>,
+    choisir: WriteSignal<Onglet>,
+) -> impl IntoView {
+    view! {
+        <button
+            aria-current=move || (actif.get() == cible).then_some("page")
+            on:click=move |_| choisir.set(cible)
+        >
+            {libelle}
+        </button>
     }
 }

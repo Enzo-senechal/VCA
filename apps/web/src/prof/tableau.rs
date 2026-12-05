@@ -50,13 +50,14 @@ fn ligne(t: Taux) -> impl IntoView {
         Some(p) => format!("{p} %"),
         None => "pas assez de données".to_string(),
     };
-    let alerte = if est_bloquante(&t) { "Bloquante" } else { "" };
+    let muet = pourcentage(&t).is_none();
+    let alerte = est_bloquante(&t).then(|| view! { <span class="bloquante">"Bloquante"</span> });
     view! {
         <tr>
             <td>{t.libelle}</td>
-            <td>{reussite}</td>
+            <td class:muet=muet>{reussite}</td>
             <td>{t.reponses}</td>
-            <td class="bloquante">{alerte}</td>
+            <td>{alerte}</td>
         </tr>
     }
 }
