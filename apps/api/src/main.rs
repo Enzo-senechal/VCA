@@ -1,7 +1,16 @@
 mod commun;
 mod demo;
 mod etat;
+#[allow(dead_code)]
+mod horloge;
 mod routes;
+#[cfg(test)]
+mod test_util;
+
+/// Construit le routeur complet avec son état.
+pub fn app(etat: etat::AppState) -> axum::Router {
+    routes::routes().with_state(etat)
+}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -21,8 +30,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         db,
         source_ia: ia::Source::Fictive,
         demo,
+        decalage_jours: Default::default(),
     };
-    let app = routes::routes().with_state(etat);
+    let app = app(etat);
     let ecoute = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
     axum::serve(ecoute, app).await?;
     Ok(())
