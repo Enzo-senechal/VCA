@@ -3397,6 +3397,7 @@ dependencies = [
  "gloo-net 0.7.0",
  "jeu",
  "leptos",
+ "serde",
  "shared",
  "web-sys",
 ]

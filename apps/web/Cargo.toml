@@ -3,10 +3,16 @@ name = "web"
 version = "0.1.0"
 edition.workspace = true
 
+[features]
+# Fausses données tant que l'API (partie 2) n'est pas prête.
+default = ["fictif"]
+fictif = []
+
 [dependencies]
 shared = { path = "../../crates/shared" }
 jeu = { path = "../../crates/game" }
 leptos.workspace = true
 gloo-net.workspace = true
-web-sys.workspace = true
+web-sys = { workspace = true, features = ["Location", "Storage"] }
 chrono.workspace = true
+serde.workspace = true
