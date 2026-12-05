@@ -49,6 +49,7 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "chrono",
+ "http-body-util",
  "ia",
  "moteur",
  "serde",
@@ -56,6 +57,7 @@ dependencies = [
  "shared",
  "sqlx",
  "tokio",
+ "tower",
  "tower-http 0.7.1",
 ]
 
