@@ -1,8 +1,7 @@
-//! Moteur de progression : fonctions pures, la date est toujours un paramètre.
-//! PROVISOIRE : les corps ci-dessous évitent de bloquer les autres parties.
-//! La partie 1 les remplace sans changer les signatures.
-#![allow(unused_variables)]
-use chrono::NaiveDate;
+//! Moteur de progression : munitions, niveau, révisions, séances et podium.
+//! Fonctions pures uniquement : la date est toujours un paramètre.
+//! Le moteur ne lit jamais l'horloge, la base de données ni le réseau.
+use chrono::{Datelike, Duration, NaiveDate};
 use shared::Id;
 
 pub const MUNITIONS_REUSSITE: u32 = 10;
@@ -131,18 +130,37 @@ fn remis_a_zero(niveau: u8) -> ProgresNotion {
 
 /// Révisions dues d'abord, puis questions jamais réussies proches du niveau.
 pub fn composer_seance(candidates: &[Candidate], niveau: u8, jour: NaiveDate) -> Vec<Id> {
-    // PROVISOIRE : les premières candidates.
-    candidates
-        .iter()
-        .take(QUESTIONS_PAR_SEANCE)
-        .map(|c| c.question_id)
-        .collect()
+    let mut dues: Vec<&Candidate> = candidates.iter().filter(|c| est_due(c, jour)).collect();
+    dues.sort_by_key(|c| (c.etat.a_revoir_le, c.question_id));
+    let mut nouvelles: Vec<&Candidate> = candidates.iter().filter(|c| est_nouvelle(c)).collect();
+    nouvelles.sort_by_key(|c| (c.difficulte.abs_diff(niveau), c.question_id));
+    let mut ids: Vec<Id> = Vec::new();
+    for c in dues.into_iter().chain(nouvelles) {
+        if ids.len() == QUESTIONS_PAR_SEANCE {
+            break;
+        }
+        if !ids.contains(&c.question_id) {
+            ids.push(c.question_id);
+        }
+    }
+    ids
+}
+
+/// Vrai si la révision de la question est due au plus tard ce jour.
+fn est_due(c: &Candidate, jour: NaiveDate) -> bool {
+    c.etat.a_revoir_le.is_some_and(|d| d <= jour)
+}
+
+/// Vrai si la question n'a jamais été réussie et n'attend aucune révision.
+fn est_nouvelle(c: &Candidate) -> bool {
+    !c.etat.deja_reussie && c.etat.a_revoir_le.is_none()
 }
 
 /// Du lundi de la semaine en cours jusqu'à aujourd'hui inclus.
 pub fn jours_rattrapables(aujourdhui: NaiveDate) -> Vec<NaiveDate> {
-    // PROVISOIRE : aujourd'hui seulement.
-    vec![aujourdhui]
+    let ecart = i64::from(aujourdhui.weekday().num_days_from_monday());
+    let lundi = aujourdhui - Duration::days(ecart);
+    lundi.iter_days().take_while(|d| *d <= aujourdhui).collect()
 }
 
 pub fn points_podium(seances_terminees: u32, erreurs_corrigees: u32) -> u32 {
@@ -280,5 +298,110 @@ mod tests {
                 a_revoir_le: None
             }
         );
+    }
+
+    /// Candidate de test.
+    fn cand(
+        id: Id,
+        difficulte: u8,
+        deja_reussie: bool,
+        a_revoir_le: Option<NaiveDate>,
+    ) -> Candidate {
+        Candidate {
+            question_id: id,
+            difficulte,
+            etat: EtatQuestion {
+                deja_reussie,
+                ratee: a_revoir_le.is_some(),
+                a_revoir_le,
+            },
+        }
+    }
+
+    /// Séance de test au 5 décembre 2026, niveau 2.
+    fn seance(c: &[Candidate]) -> Vec<Id> {
+        composer_seance(c, 2, date(2026, 12, 5))
+    }
+
+    #[test]
+    fn revisions_dues_puis_niveau_puis_voisins() {
+        let c = vec![
+            cand(1, 3, false, None),
+            cand(2, 2, false, None),
+            cand(3, 1, true, Some(date(2026, 12, 5))),
+            cand(4, 2, false, Some(date(2026, 12, 4))),
+            cand(5, 1, false, None),
+        ];
+        assert_eq!(seance(&c), vec![4, 3, 2, 1, 5]);
+    }
+
+    #[test]
+    fn deja_reussie_sans_revision_exclue() {
+        let c = vec![cand(1, 2, true, None), cand(2, 2, false, None)];
+        assert_eq!(seance(&c), vec![2]);
+    }
+
+    #[test]
+    fn question_ratee_revient_demain_pas_aujourdhui() {
+        let c = vec![cand(1, 2, false, Some(date(2026, 12, 6)))];
+        assert!(seance(&c).is_empty());
+        assert_eq!(composer_seance(&c, 2, date(2026, 12, 6)), vec![1]);
+    }
+
+    #[test]
+    fn seance_limitee_a_5_questions() {
+        let c: Vec<Candidate> = (1..=8).map(|id| cand(id, 2, false, None)).collect();
+        assert_eq!(seance(&c), vec![1, 2, 3, 4, 5]);
+    }
+
+    #[test]
+    fn ordre_d_entree_sans_effet() {
+        let mut c = vec![
+            cand(7, 1, false, None),
+            cand(3, 3, false, None),
+            cand(5, 2, false, Some(date(2026, 12, 1))),
+            cand(1, 2, false, None),
+            cand(9, 2, false, None),
+            cand(2, 1, false, None),
+        ];
+        let attendu = seance(&c);
+        c.reverse();
+        assert_eq!(seance(&c), attendu);
+        c.swap(0, 3);
+        assert_eq!(seance(&c), attendu);
+    }
+
+    #[test]
+    fn lundi_donne_seulement_lundi() {
+        assert_eq!(
+            jours_rattrapables(date(2026, 11, 30)),
+            vec![date(2026, 11, 30)]
+        );
+    }
+
+    #[test]
+    fn dimanche_donne_7_jours() {
+        let jours = jours_rattrapables(date(2026, 12, 6));
+        assert_eq!(jours.len(), 7);
+        assert_eq!(jours[0], date(2026, 11, 30));
+        assert_eq!(jours[6], date(2026, 12, 6));
+    }
+
+    #[test]
+    fn semaine_a_cheval_sur_deux_mois() {
+        let attendu = vec![date(2024, 9, 30), date(2024, 10, 1), date(2024, 10, 2)];
+        assert_eq!(jours_rattrapables(date(2024, 10, 2)), attendu);
+    }
+
+    #[test]
+    fn semaine_a_cheval_sur_deux_annees() {
+        let jours = jours_rattrapables(date(2025, 1, 2));
+        assert_eq!(jours.first(), Some(&date(2024, 12, 30)));
+        assert_eq!(jours.len(), 4);
+    }
+
+    #[test]
+    fn points_podium_2_seances_3_erreurs() {
+        assert_eq!(points_podium(2, 3), 35);
     }
 }
