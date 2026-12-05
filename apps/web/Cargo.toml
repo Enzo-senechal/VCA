@@ -4,8 +4,8 @@ version = "0.1.0"
 edition.workspace = true
 
 [features]
-# Fausses données tant que l'API (partie 2) n'est pas prête.
-default = ["fictif"]
+# Vraie API par défaut ; `fictif` sert à travailler sans serveur.
+default = []
 fictif = []
 
 [dependencies]

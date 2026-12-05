@@ -1,5 +1,5 @@
 //! Appels à l'API. Les deux versions exposent les mêmes signatures :
-//! `fictif` (par défaut) pour avancer sans serveur, `http` pour la vraie API.
+//! `http` (par défaut) pour la vraie API, `fictif` pour avancer sans serveur.
 #![allow(dead_code)]
 
 #[cfg(feature = "fictif")]
