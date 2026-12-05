@@ -3,12 +3,14 @@ use crate::client::{ErreurClient, questions};
 use leptos::prelude::*;
 use shared::{Id, Question, StatutQuestion};
 
-const COURS_DEMO: Id = 1;
-
 /// Charge les questions du cours et affiche une carte par question.
 #[component]
-pub fn Validation() -> impl IntoView {
-    let liste = LocalResource::new(|| questions(COURS_DEMO));
+pub fn Validation(cours: Option<Id>) -> impl IntoView {
+    let Some(id) = cours else {
+        return view! { <p class="muet">"Importez d'abord un cours pour relire ses questions."</p> }
+            .into_any();
+    };
+    let liste = LocalResource::new(move || questions(id));
     view! {
         <Suspense fallback=|| view! { <p>"Chargement…"</p> }>
             {move || Suspend::new(async move {
@@ -19,6 +21,7 @@ pub fn Validation() -> impl IntoView {
             })}
         </Suspense>
     }
+    .into_any()
 }
 
 /// Liste de cartes de questions.

@@ -53,7 +53,7 @@
 .prof .choix { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
 .prof .choix input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: #1d4ed8; }
 .prof select { padding: 0.4rem 0.6rem; border: 1px solid #cbd2d9; border-radius: 6px; font: inherit; }
-.prof article button {
+.prof button:not(nav button) {
   margin: 1rem 0.5rem 0 0;
   padding: 0.5rem 1rem;
   border: 1px solid #1d4ed8;
@@ -95,3 +95,4 @@
   .prof th,
   .prof td { padding: 0.5rem 0.3rem; font-size: 0.9rem; }
 }
+.prof button:disabled { opacity: 0.6; cursor: progress; }

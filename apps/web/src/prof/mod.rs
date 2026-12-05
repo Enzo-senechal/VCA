@@ -5,6 +5,7 @@ mod tableau;
 mod validation;
 
 use leptos::prelude::*;
+use shared::Id;
 
 #[derive(Clone, Copy, PartialEq)]
 enum Onglet {
@@ -17,6 +18,11 @@ enum Onglet {
 #[component]
 pub fn Page() -> impl IntoView {
     let (onglet, choisir) = signal(Onglet::Import);
+    let cours = RwSignal::new(None::<Id>);
+    let importe = Callback::new(move |id| {
+        cours.set(Some(id));
+        choisir.set(Onglet::Validation);
+    });
     view! {
         <div class="prof">
             <style>{include_str!("prof.css")}</style>
@@ -27,8 +33,8 @@ pub fn Page() -> impl IntoView {
                 <BoutonOnglet libelle="Tableau de bord" cible=Onglet::Tableau actif=onglet choisir />
             </nav>
             {move || match onglet.get() {
-                Onglet::Import => view! { <import::Import /> }.into_any(),
-                Onglet::Validation => view! { <validation::Validation /> }.into_any(),
+                Onglet::Import => view! { <import::Import importe /> }.into_any(),
+                Onglet::Validation => view! { <validation::Validation cours=cours.get() /> }.into_any(),
                 Onglet::Tableau => view! { <tableau::Tableau /> }.into_any(),
             }}
         </div>
