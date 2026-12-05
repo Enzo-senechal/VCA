@@ -29,8 +29,11 @@ impl IntoResponse for Erreur {
 }
 
 impl From<sqlx::Error> for Erreur {
-    fn from(_: sqlx::Error) -> Self {
-        Erreur::Interne
+    fn from(e: sqlx::Error) -> Self {
+        match e.as_database_error() {
+            Some(d) if d.is_unique_violation() => Erreur::Conflit,
+            _ => Erreur::Interne,
+        }
     }
 }
 
