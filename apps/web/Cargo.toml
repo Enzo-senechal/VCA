@@ -7,6 +7,6 @@ edition.workspace = true
 shared = { path = "../../crates/shared" }
 jeu = { path = "../../crates/game" }
 leptos.workspace = true
-leptos_router.workspace = true
 gloo-net.workspace = true
 web-sys.workspace = true
+chrono.workspace = true
