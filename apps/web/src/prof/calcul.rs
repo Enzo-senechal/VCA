@@ -34,6 +34,15 @@ pub fn trier(taux: &[Taux]) -> Vec<Taux> {
     lignes
 }
 
+/// Libellés des notions bloquantes, dans l'ordre de `trier`.
+pub fn bloquantes(taux: &[Taux]) -> Vec<String> {
+    trier(taux)
+        .into_iter()
+        .filter(est_bloquante)
+        .map(|t| t.libelle)
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -92,5 +101,17 @@ mod tests {
         assert!(est_bloquante(&taux("a", 100, 49)));
         assert!(!est_bloquante(&taux("a", 100, 50)));
         assert!(!est_bloquante(&taux("a", 4, 0)));
+    }
+
+    #[test]
+    fn bloquantes_triees_sans_les_autres() {
+        let entree = [
+            taux("b", 10, 4),
+            taux("ok", 10, 9),
+            taux("peu", 4, 0),
+            taux("a", 10, 1),
+        ];
+        assert_eq!(bloquantes(&entree), ["a", "b"]);
+        assert!(bloquantes(&[]).is_empty());
     }
 }

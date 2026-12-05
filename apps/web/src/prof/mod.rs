@@ -2,6 +2,7 @@
 mod calcul;
 mod edition;
 mod import;
+mod podium;
 mod tableau;
 mod validation;
 
@@ -13,6 +14,7 @@ enum Onglet {
     Import,
     Validation,
     Tableau,
+    Podium,
 }
 
 /// Espace prof : import d'un cours, validation des questions, tableau de bord.
@@ -32,11 +34,13 @@ pub fn Page() -> impl IntoView {
                 <BoutonOnglet libelle="Importer" cible=Onglet::Import actif=onglet choisir />
                 <BoutonOnglet libelle="Valider" cible=Onglet::Validation actif=onglet choisir />
                 <BoutonOnglet libelle="Tableau de bord" cible=Onglet::Tableau actif=onglet choisir />
+                <BoutonOnglet libelle="Podium" cible=Onglet::Podium actif=onglet choisir />
             </nav>
             {move || match onglet.get() {
                 Onglet::Import => view! { <import::Import importe /> }.into_any(),
                 Onglet::Validation => view! { <validation::Validation cours=cours.get() /> }.into_any(),
                 Onglet::Tableau => view! { <tableau::Tableau /> }.into_any(),
+                Onglet::Podium => view! { <podium::Podium /> }.into_any(),
             }}
         </div>
     }

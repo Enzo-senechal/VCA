@@ -114,3 +114,42 @@
   color: #8a5a00;
   font-size: 0.85rem;
 }
+.prof .resume { font-size: 1.15rem; margin: 0.75rem 0; }
+.prof .tableaux { display: block; }
+.prof .podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+.prof .marche {
+  flex: 1;
+  max-width: 12rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid #cbd2d9;
+  border-radius: 6px 6px 0 0;
+  background: #f5f7fa;
+  text-align: center;
+}
+.prof .marche.rang1 { height: 13rem; border-color: #1f6feb; background: #e8f0fe; }
+.prof .marche.rang2 { height: 10rem; }
+.prof .marche.rang3 { height: 8rem; }
+.prof .marche .rang { font-size: 1.1rem; font-weight: 600; color: #52606d; }
+.prof .marche.rang1 .rang { color: #1f6feb; }
+.prof .marche .pseudo { font-size: 1.6rem; font-weight: 700; overflow-wrap: anywhere; }
+.prof .marche .points { font-size: 1.1rem; color: #52606d; }
+@media (min-width: 1400px) {
+  .prof { max-width: 1280px; font-size: 1.2rem; }
+  .prof .tableaux { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+  .prof .marche { max-width: 16rem; }
+  .prof .marche.rang1 { height: 18rem; }
+  .prof .marche.rang2 { height: 14rem; }
+  .prof .marche.rang3 { height: 11rem; }
+  .prof .marche .pseudo { font-size: 2.2rem; }
+}
