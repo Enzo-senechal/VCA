@@ -1,5 +1,6 @@
 //! Moteur de progression : fonctions pures, la date est toujours un paramètre.
-// À retirer quand les fonctions sont écrites.
+//! PROVISOIRE : les corps ci-dessous évitent de bloquer les autres parties.
+//! La partie 1 les remplace sans changer les signatures.
 #![allow(unused_variables)]
 use chrono::NaiveDate;
 use shared::Id;
@@ -45,19 +46,31 @@ pub fn appliquer_reponse(
     gagnees_semaine: u32,
     jour: NaiveDate,
 ) -> Effet {
-    todo!()
+    // PROVISOIRE : ni difficulté, ni plafond, ni retour des erreurs.
+    let munitions = if correcte { MUNITIONS_REUSSITE } else { 0 };
+    Effet {
+        progres,
+        etat,
+        munitions,
+    }
 }
 
 /// Révisions dues d'abord, puis questions jamais réussies proches du niveau.
 pub fn composer_seance(candidates: &[Candidate], niveau: u8, jour: NaiveDate) -> Vec<Id> {
-    todo!()
+    // PROVISOIRE : les premières candidates.
+    candidates
+        .iter()
+        .take(QUESTIONS_PAR_SEANCE)
+        .map(|c| c.question_id)
+        .collect()
 }
 
 /// Du lundi de la semaine en cours jusqu'à aujourd'hui inclus.
 pub fn jours_rattrapables(aujourdhui: NaiveDate) -> Vec<NaiveDate> {
-    todo!()
+    // PROVISOIRE : aujourd'hui seulement.
+    vec![aujourdhui]
 }
 
 pub fn points_podium(seances_terminees: u32, erreurs_corrigees: u32) -> u32 {
-    todo!()
+    seances_terminees * POINTS_SEANCE + erreurs_corrigees * POINTS_ERREUR_CORRIGEE
 }
